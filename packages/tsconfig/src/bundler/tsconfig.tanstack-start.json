@@ -3,6 +3,6 @@
 
 	"compilerOptions": {
 		/* TanstackStart Bundler mode: */
-		"verbatimModuleSyntax":false
+		"verbatimModuleSyntax": false
 	}
 }

@@ -4,6 +4,6 @@
 	"compilerOptions": {
 		/* NextJs Bundler mode: */
 		"plugins": [{ "name": "next" }],
-		"incremental": true,
+		"incremental": true
 	}
 }

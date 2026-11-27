@@ -39,7 +39,6 @@ export const typescript = async (
 		...componentExtsTypeAware.map((ext) => `**/*.${ext}`),
 	];
 
-
 	const [tsEslint, eslintPluginErasableOnly] = await Promise.all([
 		interopDefault(import("typescript-eslint")),
 		erasableOnly ? interopDefault(import("eslint-plugin-erasable-syntax-only")) : undefined,

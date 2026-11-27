@@ -24,10 +24,7 @@ export const unicorn = async (
 		"unicorn/consistent-class-member-order": "off",
 		"unicorn/consistent-compound-words": "off",
 		"unicorn/default-export-style": "off",
-		"unicorn/filename-case": [
-			"off",
-			{ cases: { camelCase: true, kebabCase: true, pascalCase: true } },
-		],
+		"unicorn/filename-case": ["off", { cases: { camelCase: true, kebabCase: true, pascalCase: true } }],
 		"unicorn/max-nested-calls": "off",
 		"unicorn/name-replacements": "off",
 		"unicorn/new-for-builtins": "off",
