@@ -1,19 +1,9 @@
 {
-	"extends": ["@zayne-labs/tsconfig/base"],
+	"extends": ["@zayne-labs/tsconfig/bundler/dom"],
 
 	"compilerOptions": {
-		/* Bundler mode: */
-		"module": "Preserve",
-		"target": "ESNext",
-		"noEmit": true,
-		"jsx": "preserve",
-		"allowImportingTsExtensions": true,
-
 		/* NextJs Bundler mode: */
 		"plugins": [{ "name": "next" }],
 		"incremental": true,
-
-		/* If your code runs in the DOM: */
-		"lib": ["ESNext", "DOM", "DOM.Iterable"]
 	}
 }

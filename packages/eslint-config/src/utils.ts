@@ -2,7 +2,12 @@ import { fileURLToPath } from "node:url";
 import { isFunction, isObjectAndNotArray, type Awaitable } from "@zayne-labs/toolkit-type-helpers";
 import type { ESLint } from "eslint";
 import { isPackageExists } from "local-pkg";
-import type { TypedFlatConfigItem } from "./types";
+import type {
+	OptionsTypeAware,
+	OptionsTypescript,
+	OptionsTypeScriptLegacy,
+	TypedFlatConfigItem,
+} from "./types";
 
 export const isObject = <TObject extends object>(value: unknown): value is TObject => {
 	return isObjectAndNotArray(value);
@@ -237,6 +242,53 @@ export const ensurePackages = async (packages: Array<string | undefined>): Promi
 
 export const resolveOptions = <TObject>(option: boolean | TObject | undefined) => {
 	return isObject(option) ? option : ({} as TObject);
+};
+
+const legacyTypeAwareKeys = [
+	"allowDefaultProject",
+	"filesTypeAware",
+	"ignoresTypeAware",
+	"isTypeAware",
+	"overridesTypeAware",
+	"tsconfigPath",
+	"tsconfigRootDir",
+] as const satisfies Array<keyof OptionsTypeScriptLegacy>;
+
+/**
+ * @description Resolves `typescript.typeAware` to `false` (disabled) or its options object.
+ * The legacy top-level options (`tsconfigPath`, `isTypeAware`...) are mapped onto it, with a deprecation warning.
+ */
+export const resolveTypeAwareOptions = (options: OptionsTypescript = {}): false | OptionsTypeAware => {
+	const { typeAware } = options;
+
+	if (typeAware !== undefined) {
+		return typeAware === false ? false : resolveOptions(typeAware);
+	}
+
+	const usedLegacyKeys = legacyTypeAwareKeys.filter((key) => options[key] !== undefined);
+
+	if (usedLegacyKeys.length === 0) {
+		return {};
+	}
+
+	console.warn(
+		`[@zayne-labs/eslint-config]: \`typescript.${usedLegacyKeys.join("`, `typescript.")}\` ${usedLegacyKeys.length === 1 ? "is" : "are"} deprecated. Use \`typescript.typeAware\` instead.`
+	);
+
+	/* eslint-disable ts-eslint/no-deprecated -- Mapping the legacy options is the point here */
+	if (options.isTypeAware === false || options.tsconfigPath === null) {
+		return false;
+	}
+
+	return {
+		allowDefaultProject: options.allowDefaultProject,
+		files: options.filesTypeAware,
+		ignores: options.ignoresTypeAware,
+		overrides: options.overridesTypeAware,
+		rootDir: options.tsconfigRootDir,
+		tsconfigPath: options.tsconfigPath === true ? undefined : options.tsconfigPath,
+	};
+	/* eslint-enable ts-eslint/no-deprecated -- End of legacy option mapping */
 };
 
 export const parserPlain = {

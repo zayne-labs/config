@@ -37,8 +37,9 @@ import {
 	yaml,
 } from "./configs";
 import { getDefaultPluginRenameMap } from "./constants/defaults";
+import { GLOB_JSON, GLOB_JSON5, GLOB_JSONC, GLOB_MARKDOWN, GLOB_TOML, GLOB_YAML } from "./globs";
 import type { ConfigNames, OptionsConfig, TypedFlatConfigItem } from "./types";
-import { isInEditorEnv, resolveOptions } from "./utils";
+import { isInEditorEnv, resolveOptions, resolveTypeAwareOptions } from "./utils";
 
 const flatConfigKeys = [
 	"name",
@@ -118,20 +119,11 @@ export const zayne = (
 	const isStylistic = Boolean(enableStylistic);
 	const typeScriptOptions = resolveOptions(enableTypeScript);
 
-	const filesTypeAware =
-		"filesTypeAware" in typeScriptOptions ? typeScriptOptions.filesTypeAware : undefined;
-	const ignoresTypeAware =
-		"ignoresTypeAware" in typeScriptOptions ? typeScriptOptions.ignoresTypeAware : undefined;
-
-	const tsconfigPath =
-		"tsconfigPath" in typeScriptOptions ? typeScriptOptions.tsconfigPath
-			// eslint-disable-next-line unicorn/no-nested-ternary -- Allow
-		: enableTypeScript ? true
-		: null;
-
-	const isTypeAware =
-		("isTypeAware" in typeScriptOptions ? typeScriptOptions.isTypeAware : undefined)
-		?? Boolean(tsconfigPath);
+	// == Single source of truth for type awareness (also maps the deprecated top-level options)
+	const typeAware = enableTypeScript ? resolveTypeAwareOptions(typeScriptOptions) : false;
+	const isTypeAware = typeAware !== false;
+	const filesTypeAware = typeAware ? typeAware.files : undefined;
+	const ignoresTypeAware = typeAware ? typeAware.ignores : undefined;
 
 	const configs: Array<Awaitable<TypedFlatConfigItem[]>> = [
 		// == Base configs
@@ -173,8 +165,7 @@ export const zayne = (
 				componentExtsTypeAware,
 				stylistic: isStylistic,
 				...typeScriptOptions,
-				isTypeAware,
-				tsconfigPath: isTypeAware ? (tsconfigPath ?? true) : null,
+				typeAware,
 			})
 		);
 	}
@@ -245,6 +236,11 @@ export const zayne = (
 	if (enableUnicorn) {
 		configs.push(
 			unicorn({
+				languages: {
+					markdown: Boolean(enableMarkdown),
+					toml: Boolean(enableToml),
+					yaml: Boolean(enableYaml),
+				},
 				type,
 				...resolveOptions(enableUnicorn),
 			})
@@ -368,6 +364,20 @@ export const zayne = (
 		...configs,
 		...(userConfigs as TypedFlatConfigItem[])
 	);
+
+	/**
+	 * Markdown, JSON, YAML and TOML files are linted with their own ESLint language, whose `SourceCode`
+	 * lacks JS-only APIs (e.g. `getScope`). Keep every config that has rules but no `files` constraint
+	 * (core JS rules, plugin presets, user overrides) off those files, so JS rules can't leak into them.
+	 * @see https://github.com/antfu/eslint-config/issues/837
+	 */
+	composer = composer.setDefaultIgnores((prev) => [
+		...prev,
+		...(enableMarkdown ? [GLOB_MARKDOWN] : []),
+		...(enableJsonc ? [GLOB_JSON, GLOB_JSON5, GLOB_JSONC] : []),
+		...(enableYaml ? [GLOB_YAML] : []),
+		...(enableToml ? [GLOB_TOML] : []),
+	]);
 
 	if (autoRenamePlugins) {
 		composer = composer.renamePlugins(getDefaultPluginRenameMap());

@@ -44,8 +44,8 @@
 		"knip": "catalog:knip:peer"
 	},
 	"dependencies": {
-		"@zayne-labs/toolkit-core": "0.13.2",
-		"@zayne-labs/toolkit-type-helpers": "0.13.2"
+		"@zayne-labs/toolkit-core": "0.13.4",
+		"@zayne-labs/toolkit-type-helpers": "0.13.4"
 	},
 	"devDependencies": {
 		"@arethetypeswrong/cli": "0.18.5",

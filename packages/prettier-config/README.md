@@ -8,7 +8,7 @@ Shared Prettier configuration for Zayne Labs projects, featuring a modular facto
 - **Smart Import Sorting**: Distance-based sorting (URLs → Protocols → Packages → Aliases → Paths).
 - **Tailwind CSS v4 Ready**: Support for `tailwindStylesheet` and advanced class sorting.
 - **Auto-Installation**: Prompts to install missing plugins when needed.
-- **Deduplicated Configs**: Merges arrays (plugins, overrides) intelligently without duplicates.
+- **Smart Config Merging**: Concatenates arrays (`plugins`, `overrides`), shallowly merges objects, and lets later values win.
 
 ## Installation
 

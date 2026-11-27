@@ -312,10 +312,11 @@ export default zayne({
 		overrides: {
 			"ts-eslint/consistent-type-definitions": ["error", "type"],
 		},
-		overridesTypeAware: {
-			"ts-eslint/no-unsafe-assignment": "warn",
+		typeAware: {
+			overrides: {
+				"ts-eslint/no-unsafe-assignment": "warn",
+			},
 		},
-		tsconfigPath: true,
 	},
 });
 ```
@@ -675,38 +676,61 @@ Commands are intended as temporary codemods; their trigger comments are removed 
 
 ## Type-Aware Rules
 
-Type-aware linting is automatically enabled when TypeScript is detected. It uses the nearest `tsconfig.json` by default.
+Type-aware linting is enabled by default whenever TypeScript is. Everything about it lives under one option, `typescript.typeAware`:
 
-Only specify `tsconfigPath` when you need to:
-
-- Point to a tsconfig in a different location
-- Use multiple tsconfigs
-
-Single custom tsconfig location:
-
-```js
-import { zayne } from "@zayne-labs/eslint-config";
-
-export default zayne({
-	typescript: {
-		tsconfigPath: "./config/tsconfig.json",
-	},
-});
-```
-
-Multiple tsconfigs:
+| Value            | Behavior                                                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `true` (default) | Uses the parser's [project service](https://typescript-eslint.io/packages/parser#projectservice), which finds each file's nearest `tsconfig.json` |
+| `false`          | Syntax-only rules, no type information                                                                                                            |
+| options object   | Refines the type-aware setup (see below)                                                                                                          |
 
 ```js
 import { zayne } from "@zayne-labs/eslint-config";
 
 export default zayne({
 	typescript: {
-		tsconfigPath: ["./tsconfig.json", "./tsconfig.node.json"],
+		typeAware: false, // turn type-aware rules off
 	},
 });
 ```
 
-Set `tsconfigPath: true` to use the nearest project automatically. Type-aware file globs and rules can be refined with `filesTypeAware`, `ignoresTypeAware`, and `overridesTypeAware`.
+Most projects need nothing more. Pass an object only when you need to refine it:
+
+```js
+export default zayne({
+	typescript: {
+		typeAware: {
+			// Explicit tsconfig(s), via the parser's `project` option (instead of the project service)
+			tsconfigPath: ["./tsconfig.json", "./tsconfig.node.json"],
+
+			// Files not included in any tsconfig, linted with the default project
+			allowDefaultProject: ["*.config.js"],
+
+			// Type-aware file globs and rule overrides
+			files: ["**/*.{ts,tsx}"],
+			ignores: ["**/*.md/**"],
+			overrides: {
+				"ts-eslint/no-unsafe-assignment": "warn",
+			},
+		},
+	},
+});
+```
+
+By default, relative `tsconfigPath` and `allowDefaultProject` paths are resolved from `process.cwd()`. In a monorepo where each package runs ESLint itself (for example with Turbo), set `rootDir` to `import.meta.dirname` so the paths resolve from the folder containing your ESLint config:
+
+```js
+export default zayne({
+	typescript: {
+		typeAware: {
+			rootDir: import.meta.dirname,
+		},
+	},
+});
+```
+
+> [!NOTE]
+> The previous top-level options (`tsconfigPath`, `isTypeAware`, `tsconfigRootDir`, `allowDefaultProject`, `filesTypeAware`, `ignoresTypeAware`, `overridesTypeAware`) still work but are deprecated: they are mapped onto `typeAware` with a warning, and will be removed in the next major. `tsconfigPath: null` and `isTypeAware: false` map to `typeAware: false`, and `tsconfigPath: true` maps to the default project service.
 
 Projects targeting erasable TypeScript syntax can enable the corresponding optional rules:
 

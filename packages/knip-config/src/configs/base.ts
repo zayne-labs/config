@@ -13,7 +13,5 @@ export const base = (options: ExtractOptions<OptionsKnipConfig["base"]>): typeof
 		},
 	};
 
-	// == Merged (not spread) so nested objects like `ignoreExportsUsedInFile` extend the defaults,
-	// == while booleans (e.g. `ignoreExportsUsedInFile: false`) still replace them
 	return mergeTwoObjects(defaults, options);
 };

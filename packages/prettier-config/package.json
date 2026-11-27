@@ -69,8 +69,8 @@
 	"dependencies": {
 		"@antfu/install-pkg": "2.1.0",
 		"@clack/prompts": "1.9.0",
-		"@zayne-labs/toolkit-core": "0.13.2",
-		"@zayne-labs/toolkit-type-helpers": "0.13.2",
+		"@zayne-labs/toolkit-core": "0.13.4",
+		"@zayne-labs/toolkit-type-helpers": "0.13.4",
 		"local-pkg": "2.0.0"
 	},
 	"devDependencies": {

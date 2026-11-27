@@ -6,6 +6,7 @@ export const vscodeSettingsString = `
   // Auto fix
   "editor.codeActionsOnSave": {
     "source.fixAll.eslint": "explicit",
+    "source.organizeImports": "never",
   },
 
   // Enable eslint for all supported languages

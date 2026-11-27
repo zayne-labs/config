@@ -37,7 +37,6 @@ export const zayne = async (options: OptionsPrettierConfig = {}) => {
 		enabledBase ? base(resolveOptions(enabledBase)) : undefined,
 		enabledAstro ? astro(resolveOptions(enabledAstro)) : undefined,
 		enabledSortImports ? sortImports(resolveOptions(enabledSortImports)) : undefined,
-
 		extend,
 
 		/**

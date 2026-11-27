@@ -29,7 +29,6 @@ export const zayne = (options: OptionsKnipConfig = {}): ResolvedKnipConfig => {
 
 	const configArray: Array<ResolvedKnipConfig | undefined> = [
 		enabledBase ? base(resolveOptions(enabledBase)) : undefined,
-
 		extend,
 	];
 

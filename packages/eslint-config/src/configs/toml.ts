@@ -7,10 +7,7 @@ export const toml = async (
 ): Promise<TypedFlatConfigItem[]> => {
 	const { files = [GLOB_TOML], overrides, stylistic = true } = options;
 
-	const [pluginToml, parserToml] = await Promise.all([
-		interopDefault(import("eslint-plugin-toml")),
-		interopDefault(import("toml-eslint-parser")),
-	]);
+	const pluginToml = await interopDefault(import("eslint-plugin-toml"));
 
 	return [
 		{
@@ -23,12 +20,8 @@ export const toml = async (
 
 		{
 			files,
-
-			languageOptions: {
-				parser: parserToml,
-			},
-
-			name: "zayne/toml/parser",
+			language: "toml/toml",
+			name: "zayne/toml/language",
 		},
 
 		{

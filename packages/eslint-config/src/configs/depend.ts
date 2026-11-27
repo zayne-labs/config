@@ -10,9 +10,10 @@ export const depend = async (
 
 	await ensurePackages(["eslint-plugin-depend"]);
 
-	const [eslintPluginDepend, jsoncParser] = await Promise.all([
+	// == `jsonc/x` needs the jsonc plugin registered, even when the jsonc config is disabled
+	const [eslintPluginDepend, eslintPluginJsonc] = await Promise.all([
 		interopDefault(import("eslint-plugin-depend")),
-		interopDefault(import("jsonc-eslint-parser")),
+		interopDefault(import("eslint-plugin-jsonc")),
 	]);
 
 	const dependRules: TypedFlatConfigItem["rules"] = {
@@ -41,15 +42,13 @@ export const depend = async (
 
 		{
 			files: ["package.json", "**/package.json"],
-
-			languageOptions: {
-				parser: jsoncParser,
-			},
+			language: "jsonc/x",
 
 			name: "zayne/depend/recommended/package-json",
 
 			plugins: {
 				depend: eslintPluginDepend,
+				jsonc: eslintPluginJsonc,
 			},
 
 			rules: {

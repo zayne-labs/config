@@ -7,10 +7,7 @@ const jsonc = async (
 ): Promise<TypedFlatConfigItem[]> => {
 	const { files = [GLOB_JSON, GLOB_JSON5, GLOB_JSONC], overrides } = options;
 
-	const [eslintPluginJsonc, parserJsonc] = await Promise.all([
-		interopDefault(import("eslint-plugin-jsonc")),
-		interopDefault(import("jsonc-eslint-parser")),
-	]);
+	const eslintPluginJsonc = await interopDefault(import("eslint-plugin-jsonc"));
 
 	const recommendedRules = eslintPluginJsonc.configs["flat/recommended-with-jsonc"]
 		.map((config) => config.rules)
@@ -29,12 +26,8 @@ const jsonc = async (
 
 		{
 			files,
-
-			languageOptions: {
-				parser: parserJsonc,
-			},
-
-			name: "zayne/jsonc/parser",
+			language: "jsonc/x",
+			name: "zayne/jsonc/language",
 		},
 
 		{

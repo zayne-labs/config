@@ -7,10 +7,7 @@ export const yaml = async (
 ): Promise<TypedFlatConfigItem[]> => {
 	const { files = [GLOB_YAML], overrides, stylistic = true } = options;
 
-	const [eslintPluginYaml, parserYaml] = await Promise.all([
-		interopDefault(import("eslint-plugin-yml")),
-		interopDefault(import("yaml-eslint-parser")),
-	]);
+	const eslintPluginYaml = await interopDefault(import("eslint-plugin-yml"));
 
 	return [
 		{
@@ -23,12 +20,8 @@ export const yaml = async (
 
 		{
 			files,
-
-			languageOptions: {
-				parser: parserYaml,
-			},
-
-			name: "zayne/yaml/parser",
+			language: "yaml/yaml",
+			name: "zayne/yaml/language",
 		},
 
 		{

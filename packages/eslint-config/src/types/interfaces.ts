@@ -157,10 +157,83 @@ export interface OptionsTypeScriptErasableOnly {
 	erasableOnly?: boolean;
 }
 
-export type OptionsTypescript = (OptionsComponentExts
+export interface OptionsTypeAware {
+	/**
+	 * Default projects to allow in the parser project service, for files not included in any tsconfig.
+	 * Ensure you don't use more than 8 default projects.
+	 * @see https://typescript-eslint.io/packages/parser#allowdefaultproject
+	 */
+	allowDefaultProject?: [string?, string?, string?, string?, string?, string?, string?, string?];
+
+	/**
+	 * Glob patterns for files that should be type aware.
+	 * @default ['**\/*.{ts,tsx}']
+	 */
+	files?: string[];
+
+	/**
+	 * Glob patterns for files that should not be type aware.
+	 * @default ['**\/*.md\/**', '**\/*.astro/*.ts']
+	 */
+	ignores?: string[];
+
+	/**
+	 * Override type aware rules.
+	 */
+	overrides?: TypedFlatConfigItem["rules"];
+
+	/**
+	 * Folder that relative `tsconfigPath` and `allowDefaultProject` paths are resolved from.
+	 *
+	 * In a monorepo where each package runs eslint itself (e.g. with turbo), set this to `import.meta.dirname`
+	 * so the paths still resolve from the folder with your eslint config.
+	 * @default process.cwd()
+	 */
+	rootDir?: string;
+
+	/**
+	 * Explicit tsconfig(s) to use, via the parser's `project` option.
+	 * Leave it unset to let the parser's project service find each file's nearest tsconfig (recommended).
+	 * @see https://typescript-eslint.io/packages/parser#project
+	 */
+	tsconfigPath?: string | string[];
+}
+
+/**
+ * @description Legacy type aware options, superseded by `typescript.typeAware`.
+ * They are mapped onto it (with a warning) and will be removed in the next major.
+ */
+export interface OptionsTypeScriptLegacy {
+	/** @deprecated Use `typescript.typeAware.allowDefaultProject` */
+	allowDefaultProject?: OptionsTypeAware["allowDefaultProject"];
+	/** @deprecated Use `typescript.typeAware.files` */
+	filesTypeAware?: string[];
+	/** @deprecated Use `typescript.typeAware.ignores` */
+	ignoresTypeAware?: string[];
+	/** @deprecated Use `typescript.typeAware` (`true`/`false` or an options object) */
+	isTypeAware?: boolean;
+	/** @deprecated Use `typescript.typeAware.overrides` */
+	overridesTypeAware?: TypedFlatConfigItem["rules"];
+	/** @deprecated Use `typescript.typeAware.tsconfigPath`, or `typescript.typeAware: false` instead of `null` */
+	tsconfigPath?: true | string | string[] | null;
+	/** @deprecated Use `typescript.typeAware.rootDir` */
+	tsconfigRootDir?: string;
+}
+
+export type OptionsTypescript = OptionsComponentExts
 	& OptionsComponentExtsTypeAware
-	& OptionsTypeScriptErasableOnly)
-	& (OptionsTypeScriptParserOptions | OptionsTypeScriptWithTypes);
+	& OptionsTypeScriptErasableOnly
+	& OptionsTypeScriptLegacy
+	& Pick<OptionsTypeScriptParserOptions, "parserOptions"> & {
+		/**
+		 * Enable type aware rules.
+		 * - `true`: uses the parser's project service, which finds each file's nearest tsconfig.
+		 * - `false`: only syntax rules, no type information.
+		 * - object: refine the type aware setup (explicit tsconfigs, globs, rule overrides...).
+		 * @default true
+		 */
+		typeAware?: boolean | OptionsTypeAware;
+	};
 
 export interface OptionsHasTypeScript {
 	/**
@@ -812,7 +885,7 @@ export interface OptionsConfig extends OptionsComponentExts, OptionsComponentExt
 	/**
 	 * Enable TypeScript support.
 	 *
-	 * Pass `true` or an options object with a `tsconfigPath` property to enable type aware rules.
+	 * Type aware rules are on by default; use the `typeAware` option to configure or disable them.
 	 * @default auto-detect based on the dependencies
 	 */
 	typescript?:

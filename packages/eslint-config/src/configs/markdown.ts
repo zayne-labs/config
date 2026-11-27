@@ -6,12 +6,12 @@ import {
 	GLOB_MARKDOWN_JSON,
 } from "../globs";
 import type { ExtractOptions, OptionsConfig, TypedFlatConfigItem } from "../types";
-import { interopDefault, parserPlain } from "../utils";
+import { interopDefault } from "../utils";
 
 export const markdown = async (
 	options: ExtractOptions<OptionsConfig["markdown"]> = {}
 ): Promise<TypedFlatConfigItem[]> => {
-	const { componentExts = [], files = [GLOB_MARKDOWN], overrides } = options;
+	const { componentExts = [], files = [GLOB_MARKDOWN], gfm = true, overrides } = options;
 
 	const eslintPluginMarkdown = await interopDefault(import("@eslint/markdown"));
 
@@ -30,12 +30,8 @@ export const markdown = async (
 
 		{
 			files,
-
-			languageOptions: {
-				parser: parserPlain,
-			},
-
-			name: "zayne/markdown/parser",
+			language: gfm ? "markdown/gfm" : "markdown/commonmark",
+			name: "zayne/markdown/language",
 		},
 
 		{
@@ -51,7 +47,12 @@ export const markdown = async (
 			files,
 
 			name: "zayne/markdown/recommended",
-			rules: recommendedRules,
+			rules: {
+				...recommendedRules,
+				// == Flags GitHub alerts (`> [!NOTE]`) as missing label refs
+				// == @see https://github.com/eslint/markdown/issues/294
+				"markdown/no-missing-label-refs": "off",
+			},
 		},
 
 		{
@@ -89,6 +90,10 @@ export const markdown = async (
 
 				"no-unused-vars": "off",
 
+				// == Code blocks are docs for consumers, not code running under this package's `engines.node` range
+				"node/no-unsupported-features/es-builtins": "off",
+				"node/no-unsupported-features/es-syntax": "off",
+				"node/no-unsupported-features/node-builtins": "off",
 				"node/prefer-global/process": "off",
 
 				"perfectionist/sort-objects": "off",

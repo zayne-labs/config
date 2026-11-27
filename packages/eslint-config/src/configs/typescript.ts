@@ -1,38 +1,44 @@
 import { getDefaultPluginRenameMap } from "@/constants/defaults";
 import { GLOB_ASTRO_TS, GLOB_MARKDOWN, GLOB_TS, GLOB_TSX } from "../globs";
-import type {
-	ExtractOptions,
-	OptionsConfig,
-	OptionsTypeScriptParserOptions,
-	OptionsTypeScriptWithTypes,
-	TypedFlatConfigItem,
-} from "../types";
-import { ensurePackages, interopDefault, renameRules } from "../utils";
+import type { ExtractOptions, OptionsConfig, TypedFlatConfigItem } from "../types";
+import { ensurePackages, interopDefault, renameRules, resolveTypeAwareOptions } from "../utils";
 
 export const typescript = async (
-	options: ExtractOptions<OptionsConfig["typescript"]>
-		& OptionsTypeScriptParserOptions
-		& OptionsTypeScriptWithTypes = {}
+	options: ExtractOptions<OptionsConfig["typescript"]> = {}
 ): Promise<TypedFlatConfigItem[]> => {
 	const {
-		allowDefaultProject,
 		componentExts = [],
 		componentExtsTypeAware = [],
 		erasableOnly = false,
-		files = [GLOB_TS, GLOB_TSX, ...componentExts.map((ext) => `**/*.${ext}`)],
-		filesTypeAware = [GLOB_TS, GLOB_TSX, ...componentExtsTypeAware.map((ext) => `**/*.${ext}`)],
-		ignoresTypeAware = [`${GLOB_MARKDOWN}/**`, GLOB_ASTRO_TS],
+		files: filesOption,
 		isInEditor = true,
-		tsconfigPath = true,
-		isTypeAware = Boolean(tsconfigPath),
 		overrides,
-		overridesTypeAware,
 		parserOptions,
 		stylistic = true,
-		tsconfigRootDir = process.cwd(),
 	} = options;
 
 	await ensurePackages([erasableOnly ? "eslint-plugin-erasable-syntax-only" : undefined]);
+
+	const typeAware = resolveTypeAwareOptions(options);
+	const isTypeAware = typeAware !== false;
+
+	const {
+		allowDefaultProject,
+		files: filesTypeAwareOption,
+		ignores: ignoresTypeAware = [`${GLOB_MARKDOWN}/**`, GLOB_ASTRO_TS],
+		overrides: overridesTypeAware,
+		rootDir: tsconfigRootDir = process.cwd(),
+		tsconfigPath,
+	} = typeAware || {};
+
+	const files = filesOption ?? [GLOB_TS, GLOB_TSX, ...componentExts.map((ext) => `**/*.${ext}`)];
+
+	const filesTypeAware = filesTypeAwareOption ?? [
+		GLOB_TS,
+		GLOB_TSX,
+		...componentExtsTypeAware.map((ext) => `**/*.${ext}`),
+	];
+
 
 	const [tsEslint, eslintPluginErasableOnly] = await Promise.all([
 		interopDefault(import("typescript-eslint")),
@@ -57,23 +63,22 @@ export const typescript = async (
 
 					sourceType: "module",
 
-					...(isInnerTypeAware
-						&& (allowDefaultProject ?
-							{
-								projectService: {
-									allowDefaultProject,
-									defaultProject: tsconfigPath,
-								},
-								tsconfigRootDir,
-							}
+					...(isInnerTypeAware && {
+						// == Explicit tsconfigs use `project`; otherwise the project service finds each file's nearest tsconfig
+						// == @see https://typescript-eslint.io/packages/parser#projectservice
+						...(tsconfigPath && !allowDefaultProject ?
+							{ project: tsconfigPath }
 						:	{
-								/**
-								 * @default true for auto-discovery of project's tsconfig as fallback
-								 * @see https://typescript-eslint.io/blog/parser-options-project-true
-								 */
-								project: tsconfigPath,
-								tsconfigRootDir,
-							})),
+								projectService:
+									allowDefaultProject ?
+										{
+											allowDefaultProject,
+											...(typeof tsconfigPath === "string" && { defaultProject: tsconfigPath }),
+										}
+									:	true,
+							}),
+						tsconfigRootDir,
+					}),
 
 					...parserOptions,
 				},

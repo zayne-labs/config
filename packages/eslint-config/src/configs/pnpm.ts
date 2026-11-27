@@ -31,11 +31,11 @@ export async function pnpm(
 
 	await ensurePackages(["eslint-plugin-pnpm"]);
 
-	const [eslintPluginPnpm, yamlParser, eslintPluginYaml, jsoncParser] = await Promise.all([
+	// == Languages (`jsonc/x`, `yaml/yaml`) need their plugin registered, even when the jsonc/yaml configs are disabled
+	const [eslintPluginPnpm, eslintPluginYaml, eslintPluginJsonc] = await Promise.all([
 		interopDefault(import("eslint-plugin-pnpm")),
-		interopDefault(import("yaml-eslint-parser")),
 		interopDefault(import("eslint-plugin-yml")),
-		interopDefault(import("jsonc-eslint-parser")),
+		interopDefault(import("eslint-plugin-jsonc")),
 	]);
 
 	const configs: TypedFlatConfigItem[] = [];
@@ -44,13 +44,12 @@ export async function pnpm(
 		configs.push({
 			files: ["package.json", "**/package.json"],
 
-			languageOptions: {
-				parser: jsoncParser,
-			},
+			language: "jsonc/x",
 
 			name: "zayne/pnpm/package-json/rules",
 
 			plugins: {
+				jsonc: eslintPluginJsonc,
 				pnpm: eslintPluginPnpm,
 			},
 
@@ -86,14 +85,13 @@ export async function pnpm(
 		configs.push({
 			files: ["pnpm-workspace.yaml"],
 
-			languageOptions: {
-				parser: yamlParser,
-			},
+			language: "yaml/yaml",
 
 			name: "zayne/pnpm/pnpm-workspace-yaml/rules",
 
 			plugins: {
 				pnpm: eslintPluginPnpm,
+				yaml: eslintPluginYaml,
 			},
 
 			rules: {
@@ -117,14 +115,13 @@ export async function pnpm(
 		configs.push({
 			files: ["pnpm-workspace.yaml"],
 
-			languageOptions: {
-				parser: yamlParser,
-			},
+			language: "yaml/yaml",
 
 			name: "zayne/pnpm/pnpm-workspace-yaml/stylistic/rules",
 
 			plugins: {
 				pnpm: eslintPluginPnpm,
+				yaml: eslintPluginYaml,
 			},
 
 			rules: {
@@ -139,9 +136,7 @@ export async function pnpm(
 		configs.push({
 			files: ["pnpm-workspace.yaml"],
 
-			languageOptions: {
-				parser: yamlParser,
-			},
+			language: "yaml/yaml",
 
 			name: "zayne/pnpm/pnpm-workspace-yaml/sort/rules",
 
