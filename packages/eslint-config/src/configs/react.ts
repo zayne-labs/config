@@ -41,7 +41,7 @@ const react = async (
 		overrides,
 		overridesTypeAware,
 		react: enableReact = true,
-		refresh = true,
+		refresh = false,
 		typescript = true,
 		youMightNotNeedAnEffect = true,
 	} = options;

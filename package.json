@@ -55,7 +55,7 @@
 		"eslint-plugin-react-you-might-not-need-an-effect": "catalog:eslint:peer",
 		"husky": "9.1.7",
 		"knip": "catalog:knip:peer",
-		"lint-staged": "17.6.2",
+		"lint-staged": "17.6.3",
 		"node-modules-inspector": "^2.7.0",
 		"prettier": "catalog:prettier:peer",
 		"prettier-plugin-classnames": "catalog:prettier:peer",
