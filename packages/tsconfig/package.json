@@ -29,8 +29,7 @@
 		"./bundler/no-dom": "./src/bundler/tsconfig.no-dom.json",
 		"./bundler/no-dom/app": "./src/bundler/tsconfig.no-dom.json",
 		"./bundler/no-dom/library": "./src/bundler/tsconfig.no-dom.json",
-		"./bundler/no-dom/library-monorepo": "./src/bundler/tsconfig.no-dom.json",
-		"./bundler/tanstack-start": "./src/bundler/tsconfig.tanstack-start.json"
+		"./bundler/no-dom/library-monorepo": "./src/bundler/tsconfig.no-dom.json"
 	},
 	"scripts": {
 		"release": "pnpm publish --no-git-checks",

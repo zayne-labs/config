@@ -1,8 +1,0 @@
-{
-	"extends": ["@zayne-labs/tsconfig/bundler/dom"],
-
-	"compilerOptions": {
-		/* TanstackStart Bundler mode: */
-		"verbatimModuleSyntax": false
-	}
-}
