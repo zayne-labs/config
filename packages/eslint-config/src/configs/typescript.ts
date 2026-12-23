@@ -2,6 +2,7 @@ import { getDefaultPluginRenameMap } from "@/constants/defaults";
 import { GLOB_ASTRO_TS, GLOB_MARKDOWN, GLOB_TS, GLOB_TSX } from "../globs";
 import type { ExtractOptions, OptionsConfig, TypedFlatConfigItem } from "../types";
 import { ensurePackages, interopDefault, renameRules, resolveTypeAwareOptions } from "../utils";
+import { isString } from "@zayne-labs/toolkit-type-helpers";
 
 export const typescript = async (
 	options: ExtractOptions<OptionsConfig["typescript"]> = {}
@@ -72,7 +73,7 @@ export const typescript = async (
 									allowDefaultProject ?
 										{
 											allowDefaultProject,
-											...(typeof tsconfigPath === "string" && { defaultProject: tsconfigPath }),
+											...(isString(tsconfigPath) && { defaultProject: tsconfigPath }),
 										}
 									:	true,
 							}),

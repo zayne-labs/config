@@ -1,4 +1,4 @@
-import { GLOB_MARKDOWN, GLOB_TOML, GLOB_YAML } from "../globs";
+import { GLOB_MARKDOWN, GLOB_SRC, GLOB_TOML, GLOB_YAML } from "../globs";
 import type { ExtractOptions, OptionsConfig, TypedFlatConfigItem } from "../types";
 import { interopDefault } from "../utils";
 
@@ -59,10 +59,12 @@ export const unicorn = async (
 		{
 			...eslintPluginUnicorn.configs.recommended,
 
+			files: [GLOB_SRC],
 			name: "zayne/unicorn/recommended",
 		},
 
 		{
+			files: [GLOB_SRC],
 			name: "zayne/unicorn/rules",
 
 			rules: {

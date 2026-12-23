@@ -44,17 +44,17 @@
 		"knip": "catalog:knip:peer"
 	},
 	"dependencies": {
-		"@zayne-labs/toolkit-core": "0.13.4",
-		"@zayne-labs/toolkit-type-helpers": "0.13.4"
+		"@zayne-labs/toolkit-core": "0.13.5",
+		"@zayne-labs/toolkit-type-helpers": "0.13.5"
 	},
 	"devDependencies": {
-		"@arethetypeswrong/cli": "0.18.5",
+		"@arethetypeswrong/cli": "0.18.6",
 		"@total-typescript/ts-reset": "0.6.1",
 		"@zayne-labs/tsconfig": "workspace:*",
 		"cross-env": "10.1.0",
 		"knip": "catalog:knip:peer",
 		"publint": "0.3.25",
-		"tsdown": "0.23.7",
+		"tsdown": "0.23.11",
 		"typescript": "6.0.3"
 	},
 	"publishConfig": {
